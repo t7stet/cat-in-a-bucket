@@ -24,7 +24,7 @@
             background-repeat: repeat;
             background-color: black;
             min-height: 100vh;
-            padding: 20px 0;
+            padding: 90px 0 20px;
         }
 
         .cat-shake {
@@ -247,26 +247,32 @@
         }
         .vote-btn {
             font-family: "Comic Sans MS Local", "Comic Sans MS", cursive;
-            font-size: 24px;
+            font-size: 20px;
             font-weight: bold;
-            padding: 8px 20px;
+            padding: 5px 15px;
             margin: 5px 10px;
-            background: black;
-            color: lime;
-            border: 3px solid lime;
+            color: black;
+            background: lime;
+            border: 4px outset #c0c0c0;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 1px 1px 0 white;
+            animation: like-blink 1s infinite steps(1);
         }
-        .vote-btn { display: inline-flex; align-items: center; gap: 10px; }
+        .vote-btn.dislike { animation: dislike-blink 1s infinite steps(1); }
+        .vote-btn:active, .vote-btn.liked { border-style: inset; }
         .vote-icon { height: 32px; width: auto; display: block; -webkit-user-drag: none; user-select: none; }
-        .vote-btn:hover { background: lime; color: black; }
-        .vote-btn.dislike { color: red; border-color: red; }
-        .vote-btn.dislike:hover { background: red; color: black; }
-        .vote-btn.liked { background: lime; color: black; }
-        .vote-btn.pop { animation: vote-pop 0.25s ease; }
-        @keyframes vote-pop {
-            0%   { transform: scale(1); }
-            50%  { transform: scale(1.35) rotate(-4deg); }
-            100% { transform: scale(1); }
+        @keyframes like-blink {
+            0%   { background: lime; }
+            50%  { background: yellow; }
+            100% { background: lime; }
+        }
+        @keyframes dislike-blink {
+            0%   { background: red; }
+            50%  { background: orange; }
+            100% { background: red; }
         }
         .vote-count {
             font-size: 28px;
@@ -275,6 +281,50 @@
             font-variant-numeric: tabular-nums;
         }
         .vote-count.red { color: red; }
+
+        #garland {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background-image: url("christmas-lights.gif");
+            background-repeat: repeat-x;
+            background-position: left top;
+            background-size: auto 80px;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        #snow {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 40;
+        }
+        .flake {
+            position: absolute;
+            top: -80px;
+            line-height: 0;
+            animation: flake-fall linear infinite;
+        }
+        .flake img {
+            display: block;
+            width: 100%;
+            height: auto;
+            -webkit-user-drag: none;
+            user-select: none;
+            animation: flake-sway ease-in-out infinite alternate;
+        }
+        @keyframes flake-fall {
+            from { transform: translateY(0); }
+            to   { transform: translateY(calc(100vh + 160px)); }
+        }
+        @keyframes flake-sway {
+            from { transform: translateX(-25px) rotate(-30deg); }
+            to   { transform: translateX(25px) rotate(30deg); }
+        }
 
         #langSwitch {
             margin-top: 30px;
@@ -402,6 +452,9 @@
         </div>
         <div class="timer" id="voidTimer"></div>
     </div>
+
+    <div id="garland"></div>
+    <div id="snow"></div>
 
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <filter id="redden-1" color-interpolation-filters="sRGB">
@@ -830,12 +883,6 @@
             likeCountEl.textContent = likes.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU');
         }
 
-        function popBtn(btn) {
-            btn.classList.remove('pop');
-            void btn.offsetWidth;
-            btn.classList.add('pop');
-        }
-
         setInterval(function() {
             if (voidEl.classList.contains('active')) return;
             var r = Math.random();
@@ -853,14 +900,12 @@
             isLiked = !isLiked;
             likeBtn.classList.toggle('liked', isLiked);
             likes += Math.floor(Math.random() * 900000000) + 100000000;
-            popBtn(likeBtn);
             renderLikes();
         }
 
         function dislikeSequel() {
             if (isDead || voidEl.classList.contains('active')) return;
             isDead = true;
-            popBtn(document.getElementById('dislikeBtn'));
             setTimeout(function() {
                 enterVoid(Date.now());
                 isDead = false;
@@ -937,6 +982,35 @@
             win.document.write('<img src="' + dataUrl + '" onload="window.print();window.close();">');
             win.document.close();
         }
+    </script>
+
+    <script>
+        (function() {
+            var snow = document.getElementById('snow');
+            var COUNT = 45;
+
+            for (var i = 0; i < COUNT; i++) {
+                var flake = document.createElement('div');
+                flake.className = 'flake';
+
+                var size = 14 + Math.random() * 40;
+                flake.style.left = (Math.random() * 100) + '%';
+                flake.style.width = size + 'px';
+                flake.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+                flake.style.animationDuration = (8 + Math.random() * 14).toFixed(1) + 's';
+                flake.style.animationDelay = (-Math.random() * 22).toFixed(1) + 's';
+
+                var img = document.createElement('img');
+                img.src = 'snowflakes.png';
+                img.alt = '';
+                img.draggable = false;
+                img.style.animationDuration = (2 + Math.random() * 3).toFixed(1) + 's';
+                img.style.animationDelay = (-Math.random() * 5).toFixed(1) + 's';
+
+                flake.appendChild(img);
+                snow.appendChild(flake);
+            }
+        })();
     </script>
 
 </body>
