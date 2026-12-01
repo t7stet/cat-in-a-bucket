@@ -240,6 +240,42 @@
             50%      { text-shadow: 0 0 30px rgba(160,0,0,0.85), 0 0 90px rgba(100,0,0,0.6); }
         }
 
+
+        #voteBox {
+            margin: 15px 0;
+            font-family: "Comic Sans MS Local", "Comic Sans MS", cursive;
+        }
+        .vote-btn {
+            font-family: "Comic Sans MS Local", "Comic Sans MS", cursive;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 8px 20px;
+            margin: 5px 10px;
+            background: black;
+            color: lime;
+            border: 3px solid lime;
+            cursor: pointer;
+        }
+        .vote-btn { display: inline-flex; align-items: center; gap: 10px; }
+        .vote-icon { height: 32px; width: auto; display: block; -webkit-user-drag: none; user-select: none; }
+        .vote-btn:hover { background: lime; color: black; }
+        .vote-btn.dislike { color: red; border-color: red; }
+        .vote-btn.dislike:hover { background: red; color: black; }
+        .vote-btn.liked { background: lime; color: black; }
+        .vote-btn.pop { animation: vote-pop 0.25s ease; }
+        @keyframes vote-pop {
+            0%   { transform: scale(1); }
+            50%  { transform: scale(1.35) rotate(-4deg); }
+            100% { transform: scale(1); }
+        }
+        .vote-count {
+            font-size: 28px;
+            font-weight: bold;
+            color: gold;
+            font-variant-numeric: tabular-nums;
+        }
+        .vote-count.red { color: red; }
+
         #langSwitch {
             margin-top: 30px;
             margin-bottom: 20px;
@@ -298,6 +334,23 @@
 
             <marquee scrollamount="1" direction="right"><p>★ ★ ★ ★ ★</p></marquee>
             <marquee scrollamount="15" direction="left"><p data-ru="ОЦЕНКА: 13/10" data-en="RATING: 13/10">ОЦЕНКА: 13/10</p></marquee>
+            
+            <hr>
+            <h1 class="h1" data-ru="котвведре 2" data-en="cat-in-a-bucket 2">котвведре 2</h1>
+            <h2 data-ru="Сиквел вышел котвведре 2!!" data-en="The sequel, Cat-in-a-Bucket 2, has been released!!">Сиквел вышел котвведре 2!!</h2>
+            <img src="budding.jpg" alt="Почкование" width="800">
+            <div id="voteBox">
+                <div>
+                    <button class="vote-btn" id="likeBtn" onclick="likeSequel()"><img src="like.png" alt="like" class="vote-icon"><span data-ru="Лайк" data-en="Like">Лайк</span></button>
+                    <button class="vote-btn dislike" id="dislikeBtn" onclick="dislikeSequel()"><img src="dislike.png" alt="dislike" class="vote-icon"><span data-ru="Дизлайк" data-en="Dislike">Дизлайк</span></button>
+                </div>
+                <p>
+                    <span data-ru="Лайков: " data-en="Likes: ">Лайков: </span><span class="vote-count" id="likeCount">0</span>
+                    &nbsp;&nbsp;
+                    <span data-ru="Дизлайков: " data-en="Dislikes: ">Дизлайков: </span><span class="vote-count red" id="dislikeCount">0</span>
+                </p>
+            </div>
+            <hr>
 
             <img src="example.png" alt="Кот в ведре" width="800">
 
@@ -765,6 +818,61 @@
             updateAngerVisual();
             localStorage.removeItem(STORAGE_KEY);
         }
+
+        var likes = Math.floor(Math.random() * 8000000000) + 1000000000;
+        var likeBtn = document.getElementById('likeBtn');
+        var likeCountEl = document.getElementById('likeCount');
+        var isLiked = false;
+        var isDead = false;
+
+        function renderLikes() {
+            var lang = localStorage.getItem(LANG_KEY) || 'ru';
+            likeCountEl.textContent = likes.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU');
+        }
+
+        function popBtn(btn) {
+            btn.classList.remove('pop');
+            void btn.offsetWidth;
+            btn.classList.add('pop');
+        }
+
+        setInterval(function() {
+            if (voidEl.classList.contains('active')) return;
+            var r = Math.random();
+            if (r < 0.1) {
+                likes = Math.floor(Math.random() * 90000000000) + 1000000000;
+            } else {
+                likes += Math.floor(Math.random() * 25000000) + 1;
+            }
+            if (likes > 999999999999) likes = Math.floor(Math.random() * 90000000000) + 1000000000;
+            renderLikes();
+        }, 90);
+
+        function likeSequel() {
+            if (voidEl.classList.contains('active')) return;
+            isLiked = !isLiked;
+            likeBtn.classList.toggle('liked', isLiked);
+            likes += Math.floor(Math.random() * 900000000) + 100000000;
+            popBtn(likeBtn);
+            renderLikes();
+        }
+
+        function dislikeSequel() {
+            if (isDead || voidEl.classList.contains('active')) return;
+            isDead = true;
+            popBtn(document.getElementById('dislikeBtn'));
+            setTimeout(function() {
+                enterVoid(Date.now());
+                isDead = false;
+            }, 150);
+        }
+
+        var _origApplyLang2 = applyLang;
+        applyLang = function(lang) {
+            _origApplyLang2(lang);
+            renderLikes();
+        };
+        renderLikes();
 
         var contractImg = new Image();
         contractImg.src = 'contract.png';
